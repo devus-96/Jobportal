@@ -18,7 +18,7 @@ if (!token) {
             }
         })
 
-        
+    
 
         console.log(res.data.data)
 return res.data.data 

@@ -28,10 +28,12 @@ if(!token){
 }
 
 
+
 export const jobApplicationsLoader=async ()=>{
     const token=localStorage.getItem('token');
 if(!token){
     return redirect('/profile');
+   
 }
     try {
         const res= await axiosClient.get('/userJobApplications',{

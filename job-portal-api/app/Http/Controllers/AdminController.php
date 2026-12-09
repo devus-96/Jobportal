@@ -64,7 +64,7 @@ class AdminController extends Controller
         ]);
     }
 
-    public function acceptActionJobs(string $id)
+    public function acceptActionJobs(string $id) 
     {
         $job = Job::find($id);
 

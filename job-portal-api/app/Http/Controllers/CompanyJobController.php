@@ -87,6 +87,7 @@ class CompanyJobController extends Controller
                 "message" => "Company doesn't exit"
             ]);
         }
+        
         $company_id = $company->id;
 
         if ($company_id != $job->company_id) {

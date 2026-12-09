@@ -39,6 +39,7 @@ const SelectedCategory = () => {
   const selectedCategoryJobs = useLoaderData() as any;
   const name = selectedCategoryJobs?.name;
   const jobs = selectedCategoryJobs?.jobs as Job[];
+  
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
