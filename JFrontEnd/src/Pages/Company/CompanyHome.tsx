@@ -1,87 +1,63 @@
-import React from 'react';
 import { NavLink } from 'react-router';
-import { Briefcase, Users, TrendingUp, ShieldCheck } from 'lucide-react';
 
-// Import employer background image from assets
-import employerBg from '../../assets/employer bg.webp';
+const STEPS = [
+  {
+    title: 'Inscrivez votre entreprise',
+    text: 'Nom, description, ville, logo. Comptez cinq minutes.',
+  },
+  {
+    title: 'Nous vérifions votre profil',
+    text: "Notre équipe valide chaque entreprise avant sa première offre, pour que les candidats puissent vous faire confiance.",
+  },
+  {
+    title: 'Publiez et recevez les CV',
+    text: 'Chaque offre est relue avant publication. Les candidatures arrivent dans votre tableau de bord, prêtes à être triées.',
+  },
+];
 
 const CompanyHome = () => {
   return (
-    <div className="min-h-screen bg-gray-50/50 pb-20">
-      
-      {/* Hero Section with Employer Background */}
-      <section className="relative text-white py-28 px-6 rounded-b-[40px] shadow-xl mb-16 overflow-hidden bg-gray-900">
-        
-        {/* Background Image & Overlay */}
-        <div className="absolute inset-0">
-          <img 
-            src={employerBg} 
-            alt="Employer Background" 
-            className="w-full h-full object-cover object-center scale-105"
-          />
-          {/* Dark Gradient Overlay for text readability */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/70 backdrop-blur-[1px]" />
-        </div>
-
-        {/* Hero Content */}
-        <div className="max-w-4xl mx-auto text-center space-y-6 relative z-10">
-          <span className="px-4 py-1.5 bg-blue-600/80 text-white text-xs font-semibold rounded-full border border-blue-400/40 uppercase tracking-widest backdrop-blur-md shadow-lg inline-block">
-            Employer Portal
-          </span>
-          
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight drop-shadow-md">
-            Connect with top talent, <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-300">effortlessly.</span>
+    <div className="pb-20">
+      <section className="relative overflow-hidden bg-brand-800 text-white">
+        <div aria-hidden className="motif-ndop absolute inset-0 opacity-[0.07]" />
+        <div className="relative mx-auto max-w-5xl space-y-6 px-5 py-14 md:py-20">
+          <p className="font-semibold text-ocre-300">Espace recruteur</p>
+          <h1 className="max-w-2xl text-4xl text-white md:text-5xl">
+            Publiez vos offres et recevez les CV au même endroit.
           </h1>
-          
-          <p className="text-gray-200 text-base md:text-lg max-w-2xl mx-auto font-light drop-shadow leading-relaxed">
-            Join our growing network of industry-leading companies. Manage your job postings, 
-            track incoming applications, and find the perfect candidate to drive your business forward.
+          <p className="max-w-xl text-lg text-brand-100">
+            Fini les piles de dossiers papier et les CV perdus dans WhatsApp : chaque candidature est rattachée à son offre,
+            avec le CV joint.
           </p>
-
-          {/* Call to Action */}
-          <div className="pt-4 flex justify-center">
-            <NavLink 
-              to="/companies/companyregister" 
-              className="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-2xl shadow-lg shadow-blue-600/30 transition-all duration-200 flex items-center gap-2 cursor-pointer text-sm"
+          <div className="flex flex-wrap gap-3">
+            <NavLink
+              to="/companies/companyregister"
+              className="inline-flex min-h-12 items-center rounded-lg bg-ocre-400 px-6 font-semibold text-stone-900 transition-colors duration-150 hover:bg-ocre-300"
             >
-              Get Started Today <Briefcase size={18} />
+              Inscrire mon entreprise
+            </NavLink>
+            <NavLink
+              to="/companies/companylogin"
+              className="inline-flex min-h-12 items-center rounded-lg border border-white/30 px-6 font-semibold text-white transition-colors duration-150 hover:bg-white/10"
+            >
+              J'ai déjà un compte
             </NavLink>
           </div>
         </div>
       </section>
 
-      {/* Trust Indicators / Features Section */}
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="bg-white p-8 md:p-12 rounded-3xl border border-gray-100 shadow-xl grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
-          
-          <div className="flex flex-col items-center md:items-start space-y-3 p-4 rounded-2xl bg-gray-50/50 border border-gray-100">
-            <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
-              <Users size={24} />
-            </div>
-            <h3 className="font-bold text-gray-900 text-lg">Seamless Hiring</h3>
-            <p className="text-sm text-gray-500">Streamlined workflows for your team to hire faster and smarter.</p>
-          </div>
-
-          <div className="flex flex-col items-center md:items-start space-y-3 p-4 rounded-2xl bg-gray-50/50 border border-gray-100">
-            <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
-              <TrendingUp size={24} />
-            </div>
-            <h3 className="font-bold text-gray-900 text-lg">Global Reach</h3>
-            <p className="text-sm text-gray-500">Access top-tier professional talent from anywhere in the region.</p>
-          </div>
-
-          <div className="flex flex-col items-center md:items-start space-y-3 p-4 rounded-2xl bg-gray-50/50 border border-gray-100">
-            <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
-              <ShieldCheck size={24} />
-            </div>
-            <h3 className="font-bold text-gray-900 text-lg">Data Driven</h3>
-            <p className="text-sm text-gray-500">Manage applications and candidates securely with high precision.</p>
-          </div>
-
-        </div>
-      </div>
-
+      <section className="mx-auto max-w-5xl px-5 pt-14">
+        <h2 className="text-2xl md:text-3xl">Comment ça marche</h2>
+        <ol className="mt-8 grid gap-8 md:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="border-t-2 border-ocre-400 pt-4">
+              <span className="font-display text-3xl text-ocre-600">{i + 1}</span>
+              <h3 className="mt-2 text-lg">{step.title}</h3>
+              <p className="mt-1 text-stone-600">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 };

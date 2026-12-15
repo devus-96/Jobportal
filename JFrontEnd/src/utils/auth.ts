@@ -80,7 +80,6 @@ export const registerApi= async ({name,email,password,password_confirmation}:Aut
         if(res){
 
              const token=res.data.token;
-         const user=res.data.user;
          localStorage.setItem('token',token);
           console.log("resgister successful")
             return true;

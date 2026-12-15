@@ -1,100 +1,8 @@
-// import React, { useState } from 'react'
-
-// import { useNavigate } from 'react-router';
-// import { registerApi } from '../../utils/auth';
-// import { useContextHook } from '../../Context/context';
-
-// const Register = () => {
-//   const [name, setName] = useState("");
-//   const [email, setEmail] = useState("");
-//   const [password, setPassword] = useState("");
-//   const [password_confirmation, setPasswordConfirmation] = useState("");
-//   const [error, setError] = useState("");
-//   const [loading, setLoading] = useState(false);
-
-//   const { setToken } = useContextHook();
-//   const navigate = useNavigate();
-
-//   const handleSubmit = async (e: React.FormEvent) => {
-//     e.preventDefault();
-//     setLoading(true);
-//     setError("");
-
-//     try {
-//       const success = await registerApi({
-//         name, email, password, password_confirmation
-//       });
-
-//       if (success) {
-//         const newToken = localStorage.getItem('token');
-//         setToken(newToken || "");
-//         navigate("/");
-//       } else {
-//         setError('Registration failed. Please check your details.');
-//       }
-//     } catch (error) {
-//       setError('An error occurred. Please try again.');
-//     } finally {
-//       setLoading(false);
-//     }
-//   }
-
-//   return (
-//     <div className="min-h-[85vh] flex items-center justify-center px-4 bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-//       <div className="w-full max-w-lg p-8 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-700">
-        
-//         <div className="text-center mb-8">
-//           <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white">Create Account</h1>
-//           <p className="text-gray-500 dark:text-gray-400 mt-2">Join us and start your journey today</p>
-//         </div>
-
-//         {error && (
-//           <div className="p-4 mb-6 text-sm text-red-600 bg-red-50 dark:bg-red-900/30 rounded-xl border border-red-100 dark:border-red-800/50">
-//             {error}
-//           </div>
-//         )}
-
-//         <form onSubmit={handleSubmit} className="space-y-4">
-//           <input 
-//             type="text" placeholder="Full Name" 
-//             className="w-full px-5 py-3.5 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition"
-//             onChange={(e) => setName(e.target.value)} required 
-//           />
-//           <input 
-//             type="email" placeholder="Email Address" 
-//             className="w-full px-5 py-3.5 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition"
-//             onChange={(e) => setEmail(e.target.value)} required 
-//           />
-//           <input 
-//             type="password" placeholder="Password" 
-//             className="w-full px-5 py-3.5 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition"
-//             onChange={(e) => setPassword(e.target.value)} required 
-//           />
-//           <input 
-//             type="password" placeholder="Confirm Password" 
-//             className="w-full px-5 py-3.5 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition"
-//             onChange={(e) => setPasswordConfirmation(e.target.value)} required 
-//           />
-
-//           <button 
-//             type="submit" disabled={loading}
-//             className="w-full py-4 mt-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/30 transition active:scale-[0.98]"
-//           >
-//             {loading ? "Creating account..." : "Sign Up"}
-//           </button>
-//         </form>
-//       </div>
-//     </div>
-//   )
-// }
-
-// export default Register;
-
-
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { registerApi } from '../../utils/auth';
 import { useContextHook } from '../../Context/context';
+import { Field, FormError, inputClass } from '../../components/ui';
 
 const Register = () => {
   const [name, setName] = useState("");
@@ -109,6 +17,10 @@ const Register = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (password !== password_confirmation) {
+      setError("Les deux mots de passe ne sont pas identiques.");
+      return;
+    }
     setLoading(true);
     setError("");
 
@@ -118,94 +30,84 @@ const Register = () => {
         setToken(localStorage.getItem('token') || "");
         navigate("/");
       } else {
-        setError('Registration failed. Please check your details.');
+        setError("L'inscription n'a pas abouti. Cette adresse e-mail est peut-être déjà utilisée.");
       }
-    } catch (error) {
-      setError('An error occurred. Please try again.');
+    } catch {
+      setError("Impossible de joindre le serveur. Vérifiez votre connexion internet puis réessayez.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 bg-gray-50">
-      <div className="w-full max-w-md p-10 bg-white rounded-2xl shadow-sm border border-gray-200">
-        
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-900">Create your account</h1>
-          <p className="text-sm text-gray-500 mt-2">Join us and start your professional journey.</p>
+    <div className="flex min-h-[75vh] items-center justify-center px-5 py-10">
+      <div className="w-full max-w-sm space-y-6">
+        <div className="space-y-1">
+          <h1 className="text-3xl">Créer votre compte</h1>
+          <p className="text-stone-600">Il vous servira à postuler et à suivre vos candidatures.</p>
         </div>
 
-        {/* Error Message */}
-        {error && (
-          <div className="mb-6 p-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg">
-            {error}
-          </div>
-        )}
+        <FormError>{error}</FormError>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
-            <input 
-              type="text" 
-              required 
-              placeholder="John Doe"
-              onChange={(e) => setName(e.target.value)} 
-              className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition"
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Field label="Nom complet">
+            <input
+              type="text"
+              required
+              autoComplete="name"
+              placeholder="Ex. Aïcha Mbarga"
+              onChange={(e) => setName(e.target.value)}
+              className={inputClass}
             />
-          </div>
+          </Field>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-            <input 
-              type="email" 
-              required 
-              placeholder="name@company.com"
-              onChange={(e) => setEmail(e.target.value)} 
-              className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition"
+          <Field label="Adresse e-mail">
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="vous@exemple.cm"
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputClass}
             />
-          </div>
+          </Field>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
-            <input 
-              type="password" 
-              required 
-              placeholder="••••••••"
-              onChange={(e) => setPassword(e.target.value)} 
-              className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition"
+          <Field label="Mot de passe" hint="8 caractères minimum.">
+            <input
+              type="password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              onChange={(e) => setPassword(e.target.value)}
+              className={inputClass}
             />
-          </div>
+          </Field>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
-            <input 
-              type="password" 
-              required 
-              placeholder="••••••••"
-              onChange={(e) => setPasswordConfirmation(e.target.value)} 
-              className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition"
+          <Field label="Confirmer le mot de passe">
+            <input
+              type="password"
+              required
+              autoComplete="new-password"
+              onChange={(e) => setPasswordConfirmation(e.target.value)}
+              className={inputClass}
             />
-          </div>
+          </Field>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             disabled={loading}
-            className="w-full py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all disabled:opacity-70"
+            className="min-h-12 w-full rounded-lg bg-brand-700 font-semibold text-white transition-colors duration-150 hover:bg-brand-800 disabled:opacity-60"
           >
-            {loading ? "Creating account..." : "Sign Up"}
+            {loading ? "Création du compte…" : "Créer mon compte"}
           </button>
         </form>
 
-        {/* Footer Link */}
-        <div className="mt-8 text-center text-sm text-gray-600">
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-blue-600 hover:underline">
-            Sign in here
+        <p className="text-sm text-stone-600">
+          Déjà inscrit ?{' '}
+          <Link to="/login" className="font-semibold text-brand-700 hover:underline">
+            Se connecter
           </Link>
-        </div>
+        </p>
       </div>
     </div>
   );

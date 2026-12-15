@@ -1,6 +1,7 @@
-import React from 'react';
-import { useLoaderData, NavLink } from 'react-router';
+import { useLoaderData } from 'react-router';
 import { User, FileText, Briefcase } from 'lucide-react';
+import { Pagination } from '../../components/ui';
+import { statusLabel } from '../../utils/format';
 
 const AdminJobApplications = () => {
   const data = useLoaderData() as any;
@@ -20,64 +21,64 @@ const AdminJobApplications = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-6xl space-y-8 p-5 md:p-8">
       <div>
-        <span className="px-3 py-1 bg-blue-50 text-blue-600 text-xs font-semibold rounded-full border border-blue-100 uppercase tracking-wider">
-          Admin Management
+        <span className="px-3 py-1 bg-brand-50 text-brand-600 text-xs font-semibold rounded-full border border-brand-100 uppercase tracking-wider">
+          Administration
         </span>
-        <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight mt-2">
-          Job Applications
+        <h1 className="text-3xl font-bold text-stone-900 tracking-tight mt-2">
+          Candidatures
         </h1>
-        <p className="text-gray-500 text-sm mt-1">
-          Monitor who applied for which job and check candidate CV details.
+        <p className="text-stone-500 text-sm mt-1">
+          Qui a postulé à quelle offre, avec le CV envoyé.
         </p>
       </div>
 
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-xl overflow-hidden">
+      <div className="bg-white rounded-3xl border border-stone-100 shadow-xl overflow-hidden">
         {applications.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-gray-400 text-sm space-y-2">
-            <Briefcase size={40} className="text-gray-300" />
-            <p>No job applications found.</p>
+          <div className="flex flex-col items-center justify-center py-20 text-stone-400 text-sm space-y-2">
+            <Briefcase size={40} className="text-stone-300" />
+            <p>Aucune candidature pour le moment.</p>
           </div>
         ) : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-gray-50/70 border-b border-gray-100 text-xs font-bold text-gray-500 uppercase tracking-wider">
-                    <th className="py-4 px-6">Applicant</th>
-                    <th className="py-4 px-6">Applied Job</th>
-                    <th className="py-4 px-6">Status</th>
-                    <th className="py-4 px-6">CV Document</th>
+                  <tr className="bg-stone-50/70 border-b border-stone-100 text-xs font-bold text-stone-500 uppercase tracking-wider">
+                    <th className="py-4 px-6">Candidat</th>
+                    <th className="py-4 px-6">Offre</th>
+                    <th className="py-4 px-6">Statut</th>
+                    <th className="py-4 px-6">CV</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 text-sm">
+                <tbody className="divide-y divide-stone-100 text-sm">
                   {applications.map((app: any) => (
-                    <tr key={app.id} className="hover:bg-gray-50/50 transition-colors">
+                    <tr key={app.id} className="hover:bg-stone-50/50 transition-colors">
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 font-bold shrink-0 border border-blue-100">
+                          <div className="w-10 h-10 rounded-full bg-brand-50 flex items-center justify-center text-brand-600 font-bold shrink-0 border border-brand-100">
                             {app.applier?.name ? app.applier.name.charAt(0).toUpperCase() : <User size={18} />}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-bold text-gray-900 truncate">{app.applier?.name || 'Unknown User'}</p>
-                            <p className="text-xs text-gray-400 truncate">{app.applier?.email || 'No email'}</p>
+                            <p className="font-bold text-stone-900 truncate">{app.applier?.name || 'Utilisateur inconnu'}</p>
+                            <p className="text-xs text-stone-400 truncate">{app.applier?.email || 'Pas d\'e-mail'}</p>
                           </div>
                         </div>
                       </td>
 
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-2">
-                          <Briefcase size={16} className="text-gray-400 shrink-0" />
-                          <span className="font-semibold text-gray-800 truncate max-w-xs">
-                            {app.job?.title || `Job ID: ${app.job_id}`}
+                          <Briefcase size={16} className="text-stone-400 shrink-0" />
+                          <span className="font-semibold text-stone-800 truncate max-w-xs">
+                            {app.job?.title || `Offre n° ${app.job_id}`}
                           </span>
                         </div>
                       </td>
 
                       <td className="py-4 px-6">
-                        <span className={`px-3 py-1 rounded-full text-xs font-semibold border uppercase tracking-wider ${getStatusBadge(app.status)}`}>
-                          {app.status || 'Pending'}
+                        <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusBadge(app.status)}`}>
+                          {statusLabel(app.status || 'pending')}
                         </span>
                       </td>
 
@@ -87,12 +88,12 @@ const AdminJobApplications = () => {
                             href={app.cv_path} 
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 hover:bg-blue-50 text-gray-700 hover:text-blue-600 rounded-xl border border-gray-200 hover:border-blue-200 text-xs font-semibold transition shadow-xs"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-stone-50 hover:bg-brand-50 text-stone-700 hover:text-brand-600 rounded-xl border border-stone-200 hover:border-brand-200 text-xs font-semibold transition shadow-xs"
                           >
-                            <FileText size={14} /> View CV
+                            <FileText size={14} /> Voir le CV
                           </a>
                         ) : (
-                          <span className="text-xs text-gray-400 italic">No CV uploaded</span>
+                          <span className="text-xs text-stone-400 italic">Pas de CV</span>
                         )}
                       </td>
                     </tr>
@@ -101,27 +102,9 @@ const AdminJobApplications = () => {
               </table>
             </div>
 
-            {links && links.length > 3 && (
-              <div className="flex items-center justify-center gap-2 p-6 border-t border-gray-100 bg-white flex-wrap">
-                {links.map((link: any, idx: number) => {
-                  let pageNum = link.url ? new URL(link.url).searchParams.get("page") : null;
-                  return (
-                    <NavLink
-                      key={idx}
-                      to={link.url ? `/admin/job-applications?page=${pageNum}` : "#"}
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold transition border ${
-                        link.active 
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20' 
-                          : link.url 
-                            ? 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50' 
-                            : 'bg-gray-100 text-gray-300 border-gray-200 pointer-events-none'
-                      }`}
-                      dangerouslySetInnerHTML={{ __html: link.label }}
-                    />
-                  );
-                })}
-              </div>
-            )}
+            <div className="border-t border-stone-100 p-6">
+              <Pagination links={links} hrefFor={(page) => `/admin/job-applications?page=${page}`} />
+            </div>
           </>
         )}
       </div>

@@ -1,32 +1,15 @@
-import React from 'react'
 import { NavLink } from 'react-router'
-// const ProNav = () => {
-//   return (
-//     <div>
-//         <NavLink to={"/profile/jobApplications"}>Job applications</NavLink>
-//     </div>
-//   )
-// }
 
-// ProNav.tsx
-const ProNav = () => {
-  return (
-    <nav className="flex flex-col gap-2">
-      <NavLink 
-        to={"/profile"} 
-        end
-        className={({isActive}) => `px-4 py-2 rounded-lg text-sm font-medium ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`}
-      >
-        Personal Info
-      </NavLink>
-      <NavLink 
-        to={"/profile/jobApplications"} 
-        className={({isActive}) => `px-4 py-2 rounded-lg text-sm font-medium ${isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'}`}
-      >
-        Job Applications
-      </NavLink>
-    </nav>
-  );
-};
+const itemClass = ({ isActive }: { isActive: boolean }) =>
+  `flex min-h-11 items-center rounded-lg px-3 font-semibold transition-colors duration-150 ${
+    isActive ? 'bg-brand-50 text-brand-800' : 'text-stone-600 hover:bg-stone-100'
+  }`;
+
+const ProNav = () => (
+  <nav aria-label="Mon espace" className="flex gap-1 md:flex-col">
+    <NavLink to="/profile" end className={itemClass}>Mes informations</NavLink>
+    <NavLink to="/profile/jobApplications" className={itemClass}>Mes candidatures</NavLink>
+  </nav>
+);
 
 export default ProNav

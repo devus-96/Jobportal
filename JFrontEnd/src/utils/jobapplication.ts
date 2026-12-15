@@ -21,7 +21,6 @@ try {
         if(res){
 
             
-         const newJobApplication=res.data.data;
         
           console.log("Job Applied  successful")
             return true;

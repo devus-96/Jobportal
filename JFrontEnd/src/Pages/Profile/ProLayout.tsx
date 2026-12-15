@@ -1,43 +1,16 @@
-// import React from 'react'
-// import {Outlet} from 'react-router'
-// import NavBar from '../../components/NavBar'
-// import ProNav from './ProNav'
-// const ProLayout = () => {
-//   return (
-//    <div>
-//      <NavBar/>
-//      <div>Profile layout
-//       <ProNav/>
-// <Outlet/>
-//      </div>
-   
-//    </div>
-//   )
-// }
-
-// export default ProLayout
-
-// ProLayout.tsx
-
-import React from 'react'
-import {Outlet} from 'react-router'
+import { Outlet } from 'react-router'
 import NavBar from '../../components/NavBar'
 import ProNav from './ProNav'
+
 const ProLayout = () => {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       <NavBar />
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-6 p-6">
-        {/* Sidebar */}
-        <aside className="w-full md:w-64">
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-            <h2 className="font-bold text-gray-700 mb-4">Account Settings</h2>
-            <ProNav />
-          </div>
+      <div className="mx-auto flex max-w-5xl flex-col gap-6 px-5 py-8 md:flex-row">
+        <aside className="md:w-56 md:shrink-0">
+          <ProNav />
         </aside>
-        
-        {/* Main Content */}
-        <main className="flex-grow bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+        <main className="min-w-0 flex-1 rounded-xl border border-stone-200 bg-white p-5 md:p-8">
           <Outlet />
         </main>
       </div>

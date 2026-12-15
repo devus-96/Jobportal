@@ -1,141 +1,16 @@
-// import React, { useState } from 'react'
-// import {Link} from 'react-router'
-// import { login } from '../../utils/auth';
-// import { useNavigate } from 'react-router-dom';
-
-// import { useContextHook } from '../../Context/context';
-
-// const Login = () => {
-//     const[email,setEmail]=useState("");
-//     const [password,setPassword]=useState("");
-//     const [error,setError]=useState("");
-//     const [loading,setLoading]=useState(false);
-//     const {setToken,token,user_id,setUserId,setRole,role}=useContextHook();
-
-//     const navigate=useNavigate();
-
-//     const handleSubmit= async(e: React.FormEvent)=>{
-
-//         e.preventDefault();
-// setLoading(true);
-
-// try {
-//     const success= await login({
-//         email,password
-//     });
-
-//     if(success){
-//        setToken(localStorage.getItem('token') || "");
-//     // setUserId(localStorage.getItem('user_id') || "");
-//     setRole(localStorage.getItem('role') || "");
-//     // localStorage.removeItem('user_id');
-//     localStorage.removeItem('role');
-//      navigate("/");
-//     }else{
-//        setError('Invalid credentials');
-//     }
-// } catch (error) {
-//     setError('An error occurred. Please try again.');
-// }finally{
-//     setLoading(false);
-// }
-
-//     }
-//   return (
-//    <div className="min-h-[80vh] flex items-center justify-center px-4 bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-            
-           
-//             <div className="w-full max-w-md p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700">
-                
-                
-//                 <div className="text-center mb-8">
-//                     <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight">
-//                         Welcome Back
-//                     </h1>
-//                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-//                         Please enter your details to sign in
-//                     </p>
-//                 </div>
-
-                
-//                 {error && (
-//                     <div className="p-4 mb-6 text-sm text-red-700 bg-red-50 dark:bg-red-900/30 dark:text-red-400 border border-red-100 dark:border-red-800/50 rounded-xl transition-all">
-//                         ⚠️ {error}
-//                     </div>
-//                 )}
-
-               
-//                 <form onSubmit={handleSubmit} className="space-y-5">
-                    
-                   
-//                     <div>
-//                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-//                             Email Address
-//                         </label>
-//                         <input 
-//                             type="email"  
-//                             name="email" 
-//                             required 
-//                             placeholder="you@example.com"
-//                             onChange={(e) => setEmail(e.target.value)} 
-//                             className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-//                         />
-//                     </div>
-
-                  
-//                     <div>
-//                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-//                             Password
-//                         </label>
-//                         <input 
-//                             type="password"  
-//                             name="password" 
-//                             required 
-//                             placeholder="••••••••"
-//                             onChange={(e) => setPassword(e.target.value)} 
-//                             className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-//                         />
-//                     </div>
-
-                    
-//                     <button 
-//                         type="submit"  
-//                         disabled={loading}
-//                         className="w-full mt-2 px-4 py-3.5 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 rounded-xl shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 transition-all duration-200 active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
-//                     >
-//                         {loading ? (
-//                             <div className="flex items-center justify-center gap-2">
-//                                 <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-//                                 Signing in...
-//                             </div>
-//                         ) : (
-//                             "Sign In"
-//                         )}
-//                     </button>
-
-//                 </form>
-//                 <Link to={"/register"}>Don't have an account</Link>
-//             </div>
-//         </div>
-//   )
-// }
-
-// export default Login
-
-
-
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { login } from '../../utils/auth';
 import { useContextHook } from '../../Context/context';
+import { Field, FormError, inputClass } from '../../components/ui';
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  
-  const { setToken, setRole ,role} = useContextHook();
+
+  const { setToken, setRole } = useContextHook();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -147,96 +22,75 @@ const Login = () => {
       const success = await login({ email, password });
 
       if (success) {
-        // setToken(localStorage.getItem('token') || "");
-        // setRole(localStorage.getItem('role') || "");
-        // localStorage.removeItem('role');
-        // if(role === 'admin'){
-        //   navigate("/admin")
-        // }
-        // navigate("/");
         const tokenVal = localStorage.getItem('token') || "";
         const roleVal = localStorage.getItem('role') || "";
 
         setToken(tokenVal);
         setRole(roleVal);
-        
-        
-        if (roleVal === 'admin') {
-          navigate("/admin");
-        } else {
-          navigate("/");
-        }
+
+        navigate(roleVal === 'admin' ? "/admin" : "/");
       } else {
-        setError('Invalid email or password. Please try again.');
+        setError("Adresse e-mail ou mot de passe incorrect. Vérifiez et réessayez.");
       }
-    } catch (err) {
-      setError('An unexpected error occurred. Please try again later.');
+    } catch {
+      setError("Impossible de joindre le serveur. Vérifiez votre connexion internet puis réessayez.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 bg-gray-50">
-      <div className="w-full max-w-md p-10 bg-white rounded-2xl shadow-sm border border-gray-200">
-        
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-900">Sign in to your account</h1>
-          <p className="text-sm text-gray-500 mt-2">
-            Welcome back, please enter your details.
-          </p>
+    <div className="flex min-h-[75vh] items-center justify-center px-5 py-10">
+      <div className="w-full max-w-sm space-y-6">
+        <div className="space-y-1">
+          <h1 className="text-3xl">Content de vous revoir</h1>
+          <p className="text-stone-600">Connectez-vous pour postuler et suivre vos candidatures.</p>
         </div>
 
-        {/* Error Message */}
-        {error && (
-          <div className="mb-6 p-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg">
-            {error}
-          </div>
-        )}
+        <FormError>{error}</FormError>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-            <input 
-              type="email" 
-              required 
-              placeholder="name@company.com"
-              onChange={(e) => setEmail(e.target.value)} 
-              className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition"
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Field label="Adresse e-mail">
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="vous@exemple.cm"
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputClass}
             />
-          </div>
+          </Field>
 
-          <div>
-            <div className="flex justify-between mb-2">
-              <label className="block text-sm font-medium text-gray-700">Password</label>
-            </div>
-            <input 
-              type="password" 
-              required 
-              placeholder="••••••••"
-              onChange={(e) => setPassword(e.target.value)} 
-              className="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition"
+          <Field label="Mot de passe">
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              onChange={(e) => setPassword(e.target.value)}
+              className={inputClass}
             />
-          </div>
+          </Field>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             disabled={loading}
-            className="w-full py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all disabled:opacity-70"
+            className="min-h-12 w-full rounded-lg bg-brand-700 font-semibold text-white transition-colors duration-150 hover:bg-brand-800 disabled:opacity-60"
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? "Connexion…" : "Se connecter"}
           </button>
         </form>
 
-        {/* Footer Link */}
-        <div className="mt-8 text-center text-sm text-gray-600">
-          Don't have an account?{' '}
-          <Link to="/register" className="font-semibold text-blue-600 hover:underline">
-            Register here
+        <p className="text-sm text-stone-600">
+          Pas encore de compte ?{' '}
+          <Link to="/register" className="font-semibold text-brand-700 hover:underline">
+            Créez-le en une minute
           </Link>
-        </div>
+          <br />
+          Vous recrutez ?{' '}
+          <Link to="/companies/companylogin" className="font-semibold text-brand-700 hover:underline">
+            Espace recruteur
+          </Link>
+        </p>
       </div>
     </div>
   );

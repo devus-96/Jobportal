@@ -4,7 +4,22 @@ import { type Company, type Job } from '../../types/types';
 import { useContextHook } from '../../Context/context';
 import { getCompanyWithJob } from '../../utils/company';
 import { axiosClient } from '../../axios/axiosutils';
-import { Camera, Edit3, Globe, MapPin, Building2, Save, X, Briefcase, Calendar, ShieldCheck, Clock, AlertCircle } from 'lucide-react';
+import { Camera, Globe, MapPin } from 'lucide-react';
+import { CompanyLogo, EmptyState, Field, inputClass } from '../../components/ui';
+import { formatDate } from '../../utils/format';
+
+const DEFAULT_COVER = '/images/placeholders/cover.svg';
+
+const STATUS: Record<string, { label: string; className: string }> = {
+  accepted: { label: 'Validée', className: 'bg-brand-100 text-brand-800' },
+  rejected: { label: 'Refusée', className: 'bg-terre-100 text-terre-700' },
+  pending: { label: 'En attente de vérification', className: 'bg-ocre-100 text-ocre-700' },
+};
+
+const StatusBadge = ({ status }: { status?: string }) => {
+  const s = STATUS[status?.toLowerCase() || 'pending'] ?? STATUS.pending;
+  return <span className={`inline-block rounded-full px-3 py-0.5 text-sm font-semibold ${s.className}`}>{s.label}</span>;
+};
 
 const Dashboard = () => {
   const { token, company_id } = useContextHook();
@@ -22,6 +37,8 @@ const Dashboard = () => {
   });
 
   // Hidden File Input References
+  const [notice, setNotice] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
+
   const coverInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
 
@@ -56,32 +73,6 @@ const Dashboard = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // Helper for Status Badge Styling
-  const renderStatusBadge = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'accepted':
-        return (
-          <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 w-fit">
-            <ShieldCheck size={14} /> Approved
-          </span>
-        );
-      case 'rejected':
-        return (
-          <span className="bg-red-50 text-red-700 border border-red-200 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 w-fit">
-            <AlertCircle size={14} /> Rejected
-          </span>
-        );
-      case 'pending':
-      default:
-        return (
-          <span className="bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 w-fit">
-            <Clock size={14} /> Pending Review
-          </span>
-        );
-    }
-  };
-
-  // Handle Text Profile Updates
   const handleUpdateCompany = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -99,10 +90,10 @@ const Dashboard = () => {
       }
       
       setIsEditing(false);
-      alert("Company profile updated successfully.");
+      setNotice({ type: 'ok', text: 'Profil mis à jour.' });
     } catch (error) {
       console.error(error);
-      alert("Failed to update company profile.");
+      setNotice({ type: 'error', text: "La mise à jour n'a pas abouti. Vérifiez votre connexion et réessayez : vos modifications sont toujours dans le formulaire." });
     }
   };
 
@@ -127,211 +118,174 @@ const Dashboard = () => {
         setCompanyWithJobs(res.data.data);
       }
       
-      alert(`${fieldName === 'logo' ? 'Logo' : 'Cover photo'} updated successfully.`);
+      setNotice({ type: 'ok', text: fieldName === 'logo' ? 'Logo mis à jour.' : 'Photo de couverture mise à jour.' });
     } catch (error) {
       console.error(error);
-      alert("Failed to upload image.");
+      setNotice({ type: 'error', text: "L'image n'a pas pu être envoyée. Essayez une image plus légère (moins de 2 Mo)." });
+    } finally {
+      e.target.value = '';
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-500 font-medium">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          <p>Loading dashboard...</p>
-        </div>
+      <div className="mx-auto max-w-5xl space-y-4 px-5 py-10" aria-busy="true" aria-label="Chargement du tableau de bord">
+        <div className="h-40 animate-pulse rounded-xl bg-stone-200" />
+        <div className="h-8 w-1/2 animate-pulse rounded bg-stone-200" />
+        <div className="h-24 animate-pulse rounded-xl bg-stone-100" />
       </div>
     );
   }
 
+  const company = companyWithJobs;
+
   return (
-    <div className="min-h-screen bg-gray-50/50 pb-20">
-      {/* Hidden File Inputs */}
+    <div className="pb-20">
       <input type="file" ref={coverInputRef} onChange={(e) => handleImageUpload(e, 'background_photo')} accept="image/*" className="hidden" />
       <input type="file" ref={logoInputRef} onChange={(e) => handleImageUpload(e, 'logo')} accept="image/*" className="hidden" />
 
-      {/* Modern Hero Cover Section */}
-      <div className="relative h-80 w-full bg-gray-900 group overflow-visible shadow-md">
-        <img 
-          src={companyWithJobs?.background_photo ? `${companyWithJobs.background_photo}` : "https://images.unsplash.com/photo-1579546929518-9e396f3cc809"} 
-          className="w-full h-full object-cover object-center opacity-90 group-hover:scale-105 transition duration-700 ease-out" 
-          alt="Cover" 
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-        
-        {/* Update Cover Button */}
-        <button 
-          type="button"
-          onClick={() => coverInputRef.current?.click()}
-          className="absolute top-6 right-6 bg-black/60 hover:bg-black/80 backdrop-blur-md px-4 py-2.5 rounded-2xl text-white text-xs font-semibold flex items-center gap-2 opacity-0 group-hover:opacity-100 transition shadow-lg cursor-pointer border border-white/10"
-        >
-          <Camera size={16} /> Update Cover Photo
-        </button>
+      <div className="mx-auto max-w-5xl px-5 pt-6">
+        <div className="relative">
+          <img
+            src={company?.background_photo || DEFAULT_COVER}
+            alt=""
+            width={1200}
+            height={320}
+            className="h-36 w-full rounded-xl object-cover md:h-52"
+          />
+          <button
+            type="button"
+            onClick={() => coverInputRef.current?.click()}
+            className="absolute right-3 top-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-white/90 px-3 text-sm font-semibold text-stone-800 hover:bg-white"
+          >
+            <Camera size={16} aria-hidden /> Changer la couverture
+          </button>
+        </div>
 
-        {/* Company Logo Section overlapping the cover */}
-        <div className="absolute -bottom-10 left-8 sm:left-12 group/logo z-20">
-          <div className="relative">
-            <img 
-              src={companyWithJobs?.logo ? `${companyWithJobs.logo}` : "https://via.placeholder.com/150"} 
-              className="w-32 h-32 sm:w-36 sm:h-36 rounded-3xl border-4 border-white shadow-2xl object-contain bg-white ring-1 ring-gray-900/10 p-2.5" 
-              alt="Logo" 
-            />
-            <button 
+        <div className="-mt-10 flex flex-col gap-4 px-2 sm:flex-row sm:items-end">
+          <div className="relative w-max">
+            <CompanyLogo src={company?.logo} name={company?.name} size={96} className="border-4 border-white shadow-sm" />
+            <button
               type="button"
               onClick={() => logoInputRef.current?.click()}
-              className="absolute bottom-2 right-2 bg-black/70 hover:bg-black/90 backdrop-blur-md p-2.5 rounded-full text-white opacity-0 group-hover/logo:opacity-100 transition shadow-md cursor-pointer border border-white/25"
+              aria-label="Changer le logo"
+              className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full border border-stone-200 bg-white text-stone-700 hover:text-brand-700"
             >
-              <Camera size={16} />
+              <Camera size={16} aria-hidden />
             </button>
           </div>
+          <div className="space-y-1 pb-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl md:text-3xl">{company?.name}</h1>
+              <StatusBadge status={company?.status} />
+            </div>
+            {company?.status === 'pending' && (
+              <p className="text-sm text-stone-600">
+                Notre équipe vérifie votre entreprise. Vos offres seront visibles dès la validation.
+              </p>
+            )}
+          </div>
         </div>
+
+        {notice && (
+          <p
+            role={notice.type === 'error' ? 'alert' : 'status'}
+            className={`mt-6 rounded-lg px-4 py-3 text-sm ${notice.type === 'error' ? 'bg-terre-50 text-terre-700' : 'bg-brand-50 text-brand-800'}`}
+          >
+            {notice.text}
+          </p>
+        )}
       </div>
 
-      {/* Main Profile Dashboard Container */}
-      <div className="mt-16 max-w-6xl mx-auto px-6 space-y-8">
-        
-        {/* Profile Card Information / Editing Section */}
-        <div className="bg-white p-8 md:p-10 rounded-3xl shadow-xl shadow-gray-100 border border-gray-100 flex flex-col md:flex-row justify-between items-start gap-8 relative overflow-hidden">
-          
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-500 to-indigo-600" />
+      <div className="mx-auto mt-10 grid max-w-5xl gap-10 px-5 md:grid-cols-[2fr_1fr]">
+        {/* Offres publiées */}
+        <section aria-labelledby="mes-offres" className="space-y-4">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="mes-offres" className="text-2xl">
+              Vos offres{jobs && jobs.length > 0 ? ` (${jobs.length})` : ''}
+            </h2>
+            <NavLink to="/companies/uploadJob" className="text-sm font-semibold text-brand-700 hover:underline">
+              + Nouvelle offre
+            </NavLink>
+          </div>
+
+          {jobs && jobs.length > 0 ? (
+            <ul className="divide-y divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-white">
+              {jobs.map((j) => (
+                <li key={j.id}>
+                  <NavLink
+                    to={`/companies/companyJobs/${j.id}`}
+                    className="flex flex-col gap-2 px-4 py-4 transition-colors duration-150 hover:bg-brand-50/60 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-stone-900">{j.title}</p>
+                      <p className="text-sm text-stone-500">Publiée le {formatDate(j.created_at)}</p>
+                    </div>
+                    <StatusBadge status={j.status} />
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState title="Vous n'avez encore publié aucune offre." action={{ to: '/companies/uploadJob', label: 'Publier votre première offre' }}>
+              Une offre précise (missions, lieu, salaire) reçoit des candidatures plus adaptées.
+            </EmptyState>
+          )}
+        </section>
+
+        {/* Profil de l'entreprise */}
+        <section aria-labelledby="profil" className="space-y-4">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="profil" className="text-xl">Profil public</h2>
+            {!isEditing && (
+              <button type="button" onClick={() => setIsEditing(true)} className="min-h-11 text-sm font-semibold text-brand-700 hover:underline">
+                Modifier
+              </button>
+            )}
+          </div>
 
           {!isEditing ? (
-            <div className="space-y-6 flex-1 min-w-0 w-full">
-              <div>
-                <div className="flex flex-wrap items-center gap-3 mb-3">
-                  <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2.5 truncate max-w-full">
-                    <Building2 className="text-blue-600 shrink-0" size={28} /> 
-                    <span className="truncate">{companyWithJobs?.name || "Company Name"}</span>
-                  </h1>
-                  {/* Company Status Badge Display */}
-                  {renderStatusBadge(companyWithJobs?.status || 'pending')}
-                </div>
-                
-                {/* Manage Long Text: Description */}
-                <p className="text-gray-600 text-sm sm:text-base leading-relaxed max-w-3xl whitespace-pre-line">
-                  {companyWithJobs?.description || "No description provided yet."}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 pt-2 text-sm text-gray-500 font-medium">
-                <span className="flex items-center gap-2 bg-gray-50/80 px-4 py-2 rounded-xl border border-gray-100 max-w-xs truncate">
-                  <MapPin size={16} className="text-blue-600 shrink-0" /> 
-                  <span className="truncate">{companyWithJobs?.location || "Location not specified"}</span>
-                </span>
-                
-                <span className="flex items-center gap-2 bg-gray-50/80 px-4 py-2 rounded-xl border border-gray-100 max-w-xs truncate">
-                  <Globe size={16} className="text-blue-600 shrink-0" /> 
-                  {companyWithJobs?.website ? (
-                    <a href={companyWithJobs.website} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline truncate">
-                      {companyWithJobs.website}
-                    </a>
-                  ) : "No website"}
-                </span>
-              </div>
+            <div className="space-y-3 text-stone-700">
+              <p className="whitespace-pre-line">{company?.description || 'Ajoutez une présentation : les candidats veulent savoir chez qui ils postulent.'}</p>
+              <p className="flex items-center gap-2 text-sm">
+                <MapPin size={16} className="text-stone-400" aria-hidden /> {company?.location || 'Ville non précisée'}
+              </p>
+              <p className="flex items-center gap-2 text-sm">
+                <Globe size={16} className="text-stone-400" aria-hidden />
+                {company?.website ? (
+                  <a href={company.website} target="_blank" rel="noreferrer" className="truncate text-brand-700 hover:underline">
+                    {company.website}
+                  </a>
+                ) : (
+                  'Pas de site web'
+                )}
+              </p>
             </div>
           ) : (
-            /* Editing Mode Form */
-            <form onSubmit={handleUpdateCompany} className="space-y-5 flex-1 w-full">
-              <div className="border-b border-gray-100 pb-3">
-                <h2 className="text-xl font-bold text-gray-900">Edit Company Profile</h2>
-                <p className="text-xs text-gray-400 mt-0.5">Update your organization's core details below.</p>
-              </div>
-              
-              <div>
-                <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Company Name</label>
-                <input type="text" name="name" value={formData.name} onChange={handleInputChange} className="w-full p-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition text-sm" required />
-              </div>
-              
-              <div>
-                <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Description</label>
-                <textarea name="description" value={formData.description} onChange={handleInputChange} rows={4} className="w-full p-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition text-sm resize-y" />
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Location</label>
-                  <input type="text" name="location" value={formData.location} onChange={handleInputChange} className="w-full p-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition text-sm" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Website</label>
-                  <input type="text" name="website" value={formData.website} onChange={handleInputChange} className="w-full p-3.5 bg-gray-50 border border-gray-200 rounded-2xl focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition text-sm" />
-                </div>
-              </div>
-              
-              <div className="flex gap-3 pt-2">
-                <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-semibold text-xs transition-all shadow-lg shadow-blue-600/30 flex items-center gap-2 cursor-pointer">
-                  <Save size={16} /> Save Changes
+            <form onSubmit={handleUpdateCompany} className="space-y-4">
+              <Field label="Nom de l'entreprise">
+                <input type="text" name="name" value={formData.name} onChange={handleInputChange} className={inputClass} required />
+              </Field>
+              <Field label="Présentation">
+                <textarea name="description" value={formData.description} onChange={handleInputChange} rows={5} className={inputClass} />
+              </Field>
+              <Field label="Ville et quartier">
+                <input type="text" name="location" value={formData.location} onChange={handleInputChange} placeholder="Ex. Yaoundé, Bastos" className={inputClass} />
+              </Field>
+              <Field label="Site web">
+                <input type="url" name="website" value={formData.website} onChange={handleInputChange} placeholder="https://" className={inputClass} />
+              </Field>
+              <div className="flex gap-2">
+                <button type="submit" className="min-h-11 rounded-lg bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800">
+                  Enregistrer
                 </button>
-                <button type="button" onClick={() => setIsEditing(false)} className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-2xl font-semibold text-xs transition flex items-center gap-2 cursor-pointer">
-                  <X size={16} /> Cancel
+                <button type="button" onClick={() => setIsEditing(false)} className="min-h-11 rounded-lg px-4 font-semibold text-stone-600 hover:bg-stone-100">
+                  Annuler
                 </button>
               </div>
             </form>
           )}
-
-          {!isEditing && (
-            <button 
-              type="button"
-              onClick={() => setIsEditing(true)} 
-              className="px-6 py-3 border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold rounded-2xl transition flex items-center gap-2 shadow-xs shrink-0 cursor-pointer text-xs"
-            >
-              <Edit3 size={16} className="text-blue-600" /> Edit Profile
-            </button>
-          )}
-        </div>
-
-        {/* Active Job Postings Section */}
-        <div className="bg-white p-8 md:p-10 rounded-3xl shadow-xl shadow-gray-100 border border-gray-100">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 border-b border-gray-100 pb-5">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <Briefcase size={20} className="text-blue-600" /> Active Job Postings
-              </h2>
-              <p className="text-xs text-gray-400 mt-1">Manage and monitor the vacancies you have published.</p>
-            </div>
-            <span className="bg-blue-50 text-blue-700 text-xs font-bold px-4 py-2 rounded-xl border border-blue-100 shadow-xs">
-              {jobs?.length || 0} Openings
-            </span>
-          </div>
-
-          {jobs && jobs.length > 0 ? (
-            <div className="space-y-4">
-              {jobs.map((j) => (
-                <NavLink 
-                  key={j.id} 
-                  to={`/companies/companyJobs/${j.id}`} 
-                  className="group block p-5 md:p-6 border border-gray-100 hover:border-blue-200 rounded-2xl hover:bg-blue-50/20 transition flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-xs relative overflow-hidden"
-                >
-                  <div className="absolute top-0 left-0 bottom-0 w-1 bg-blue-600 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  
-                  <div className="space-y-2 min-w-0 flex-1">
-                    {/* Long text handled with truncate */}
-                    <span className="font-bold text-gray-900 group-hover:text-blue-600 transition text-base sm:text-lg block truncate">
-                      {j.title}
-                    </span>
-                    <div>{renderStatusBadge(j.status || 'pending')}</div>
-                  </div>
-                  
-                  <span className="text-xs font-medium text-gray-500 bg-gray-50 px-3.5 py-2 rounded-xl border border-gray-100 flex items-center gap-1.5 shrink-0 shadow-xs">
-                    <Calendar size={14} className="text-blue-600" /> Posted: {new Date(j.created_at).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric'
-                    })}
-                  </span>
-                </NavLink>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-16 border-2 border-dashed border-gray-100 rounded-3xl bg-gray-50/50">
-              <Building2 size={40} className="mx-auto text-gray-300 mb-3" />
-              <p className="text-gray-600 font-semibold text-sm">No jobs uploaded yet.</p>
-              <p className="text-xs text-gray-400 mt-1">Start by posting your first open vacancy to attract talent.</p>
-            </div>
-          )}
-        </div>
-
+        </section>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { redirect, type LoaderFunctionArgs } from "react-router";
 import { getAllCompanies } from "../utils/company";
 
  
- export const loadAllCompany= async({params}:LoaderFunctionArgs)=>{
+ export const loadAllCompany= async(_args:LoaderFunctionArgs)=>{
     
 
     const allCompaines= await getAllCompanies();

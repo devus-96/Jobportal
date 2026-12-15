@@ -1,34 +1,28 @@
-import React from 'react'
-import { useLoaderData } from 'react-router'
+import { NavLink, useLoaderData } from 'react-router'
 import type { profile } from '../../types/types'
 
-// const Profile = () => {
-//   const profile=useLoaderData() as profile;
-//   return (
-//     <div>
-//       <h1>Profile</h1>
-//       <p>{profile.email}</p>
-//       <p>{profile.name}</p>
-    
-//     </div>
-//   )
-// }
-
 const Profile = () => {
-  const profile = useLoaderData() as any; // Adjust type as needed
+  const profile = useLoaderData() as profile;
+  const firstName = profile?.name?.split(' ')[0];
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">My Profile</h1>
-      <div className="space-y-4">
-        <div className="p-4 bg-gray-50 rounded-lg border">
-          <label className="block text-xs font-semibold text-gray-500 uppercase">Full Name</label>
-          <p className="text-lg font-medium text-gray-900">{profile.name}</p>
-        </div>
-        <div className="p-4 bg-gray-50 rounded-lg border">
-          <label className="block text-xs font-semibold text-gray-500 uppercase">Email Address</label>
-          <p className="text-lg font-medium text-gray-900">{profile.email}</p>
-        </div>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl">Bonjour {firstName}</h1>
+        <p className="text-stone-600">Voici les informations liées à votre compte.</p>
       </div>
+      <dl className="divide-y divide-stone-200 rounded-lg border border-stone-200">
+        <div className="px-4 py-3">
+          <dt className="text-sm text-stone-500">Nom complet</dt>
+          <dd className="font-semibold text-stone-900">{profile.name}</dd>
+        </div>
+        <div className="px-4 py-3">
+          <dt className="text-sm text-stone-500">Adresse e-mail</dt>
+          <dd className="font-semibold text-stone-900">{profile.email}</dd>
+        </div>
+      </dl>
+      <NavLink to="/search-results" className="inline-flex min-h-11 items-center font-semibold text-brand-700 hover:underline">
+        Voir les offres du moment →
+      </NavLink>
     </div>
   );
 };

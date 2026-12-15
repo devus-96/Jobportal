@@ -1,51 +1,47 @@
-import React from 'react'
-import { useLoaderData } from 'react-router'
+import { NavLink, useLoaderData } from 'react-router'
 import type { JobApplicationDataType } from '../../types/types'
+import { EmptyState } from '../../components/ui'
+import { formatDate } from '../../utils/format'
 
-// const JobApplications = () => {
-//     const jobapplicationsdata=useLoaderData() as JobApplicationDataType[];
-//   return (
-//     <div>
-//         {jobapplicationsdata && jobapplicationsdata.map(j=>(
-//             <p key={j.id}>{j.status}--{j.job.title}--{j.job.created_at.toString()}</p>
-//         ))}
-//     </div>
-//   )
-// }
+// Libellés et couleurs des statuts côté candidat
+const STATUS: Record<string, { label: string; className: string }> = {
+  pending: { label: 'En cours d’examen', className: 'bg-ocre-100 text-ocre-700' },
+  accepted: { label: 'Retenue', className: 'bg-brand-100 text-brand-800' },
+  rejected: { label: 'Non retenue', className: 'bg-stone-100 text-stone-600' },
+};
 
-// JobApplications.tsx
 const JobApplications = () => {
-  const data = useLoaderData() as any[];
+  const data = (useLoaderData() as JobApplicationDataType[]) || [];
+
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">Job Applications</h1>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b">
-              <th className="pb-3 text-sm font-semibold text-gray-600">Job Title</th>
-              <th className="pb-3 text-sm font-semibold text-gray-600">Applied Date</th>
-              <th className="pb-3 text-sm font-semibold text-gray-600">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.map((j) => (
-              <tr key={j.id} className="border-b hover:bg-gray-50">
-                <td className="py-4 font-medium text-gray-900">{j.job.title}</td>
-                <td className="py-4 text-gray-600">{new Date(j.job.created_at).toLocaleDateString()}</td>
-                <td className="py-4">
-                  <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                    j.status === 'accepted' ? 'bg-green-100 text-green-700' : 
-                    j.status === 'pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-700'
-                  }`}>
-                    {j.status.toUpperCase()}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl">Mes candidatures</h1>
+        <p className="text-stone-600">Les recruteurs mettent à jour le statut après avoir lu votre CV.</p>
       </div>
+
+      {data.length === 0 ? (
+        <EmptyState title="Vous n'avez encore postulé à aucune offre." action={{ to: '/search-results', label: 'Parcourir les offres' }} />
+      ) : (
+        <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200">
+          {data.map((j) => {
+            const s = STATUS[j.status] ?? { label: j.status, className: 'bg-stone-100 text-stone-600' };
+            return (
+              <li key={j.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <NavLink to={`/userJobs/${j.job_id}`} className="font-semibold text-stone-900 hover:text-brand-700">
+                    {j.job?.title}
+                  </NavLink>
+                  <p className="text-sm text-stone-500">
+                    Envoyée le {formatDate(j.created_at ?? j.job?.created_at)}
+                  </p>
+                </div>
+                <span className={`w-max rounded-full px-3 py-1 text-sm font-semibold ${s.className}`}>{s.label}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 };

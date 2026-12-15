@@ -62,13 +62,13 @@ class UserJobController extends Controller
 
         $query = Job::query();
 
-        $query->with('company');
+        $query->with('company')->where('status', 'accepted');
         if ($title) {
-            $query->where('title', 'like', '%' . $title . '%')->where('status', 'accepted');
+            $query->where('title', 'like', '%' . $title . '%');
         }
 
         if ($location) {
-            $query->where('location', 'like', '%' . $location . '%')->where('status', 'accepted');
+            $query->where('location', 'like', '%' . $location . '%');
         }
 
         $jobs = $query->paginate(3);

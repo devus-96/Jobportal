@@ -1,9 +1,20 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router';
-// FileText ကို lucide-react မှ ထည့်သွင်းပါ
-import { LayoutDashboard, FolderPlus, Building2, Briefcase, LogOut, FileText } from 'lucide-react';
 import { useContextHook } from '../../Context/context';
 import { logout } from '../../utils/auth';
+
+const LINKS = [
+  { to: '/admin', label: "Vue d'ensemble", end: true },
+  { to: '/admin/pendingcompanies', label: 'Entreprises à valider' },
+  { to: '/admin/pendingjobs', label: 'Offres à valider' },
+  { to: '/admin/job-applications', label: 'Candidatures' },
+  { to: '/admin/manage', label: 'Secteurs et contenus' },
+];
+
+const itemClass = ({ isActive }: { isActive: boolean }) =>
+  `flex min-h-11 shrink-0 items-center rounded-lg px-3 font-semibold transition-colors duration-150 ${
+    isActive ? 'bg-brand-50 text-brand-800' : 'text-stone-600 hover:bg-stone-100'
+  }`;
 
 const AdminNav = () => {
   const { token, setToken } = useContextHook();
@@ -17,87 +28,28 @@ const AdminNav = () => {
       setToken("");
       navigate("/");
     } else {
-      setError("Logout Fail");
+      setError("La déconnexion n'a pas abouti. Réessayez.");
     }
   };
 
   return (
-    <aside className="w-64 bg-white border-r border-gray-200 min-h-screen flex flex-col justify-between p-6 fixed left-0 top-0 z-50">
-      <div className="space-y-8">
-        {/* Logo / Portal Title */}
-        <div className="flex items-center px-2">
-          <span className="text-xl font-extrabold text-blue-600 tracking-tight">Admin Portal</span>
-        </div>
-
-        {/* Navigation Links */}
-        <nav className="space-y-1.5 flex flex-col">
-          <NavLink 
-            to="/admin" 
-            end
-            className={({ isActive }) => 
-              `px-4 py-3 rounded-2xl text-sm font-semibold transition flex items-center gap-3 ${
-                isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-              }`
-            }
-          >
-            <LayoutDashboard size={18} /> Dashboard
-          </NavLink>
-
-          <NavLink 
-            to="/admin/manage" 
-            className={({ isActive }) => 
-              `px-4 py-3 rounded-2xl text-sm font-semibold transition flex items-center gap-3 ${
-                isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-              }`
-            }
-          >
-            <FolderPlus size={18} /> Categories & Assets
-          </NavLink>
-
-          <NavLink 
-            to="/admin/pendingcompanies" 
-            className={({ isActive }) => 
-              `px-4 py-3 rounded-2xl text-sm font-semibold transition flex items-center gap-3 ${
-                isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-              }`
-            }
-          >
-            <Building2 size={18} /> Pending Companies
-          </NavLink>
-
-          <NavLink 
-            to="/admin/pendingjobs" 
-            className={({ isActive }) => 
-              `px-4 py-3 rounded-2xl text-sm font-semibold transition flex items-center gap-3 ${
-                isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-              }`
-            }
-          >
-            <Briefcase size={18} /> Pending Jobs
-          </NavLink>
-
-          {/* Job Applications NavLink အသစ် */}
-          <NavLink 
-            to="/admin/job-applications" 
-            className={({ isActive }) => 
-              `px-4 py-3 rounded-2xl text-sm font-semibold transition flex items-center gap-3 ${
-                isActive ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-              }`
-            }
-          >
-            <FileText size={18} /> Job Applications
-          </NavLink>
+    <aside className="border-b border-stone-200 bg-white md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:justify-between md:border-b-0 md:border-r">
+      <div className="px-4 pt-4 md:space-y-6">
+        <p className="font-display text-xl text-brand-800">
+          Job<span className="text-ocre-600">Portal</span> <span className="font-sans text-sm text-stone-500">Admin</span>
+        </p>
+        <nav aria-label="Administration" className="-mx-1 mt-3 flex gap-1 overflow-x-auto pb-3 md:mt-0 md:flex-col md:overflow-visible">
+          {LINKS.map((l) => (
+            <NavLink key={l.to} to={l.to} end={l.end} className={itemClass}>
+              {l.label}
+            </NavLink>
+          ))}
         </nav>
       </div>
-
-      {/* Logout Section */}
-      <div className="space-y-2 pt-6 border-t border-gray-100">
-        {error && <p className="text-xs text-red-500 px-2">{error}</p>}
-        <button 
-          onClick={handleLogout} 
-          className="w-full px-4 py-3 rounded-2xl text-sm font-semibold text-red-600 hover:bg-red-50 transition flex items-center gap-3 cursor-pointer"
-        >
-          <LogOut size={18} /> Logout
+      <div className="hidden border-t border-stone-200 p-4 md:block">
+        {error && <p role="alert" className="mb-2 text-sm text-terre-700">{error}</p>}
+        <button onClick={handleLogout} className="min-h-11 font-semibold text-stone-500 hover:text-terre-600">
+          Se déconnecter
         </button>
       </div>
     </aside>

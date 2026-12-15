@@ -1,10 +1,10 @@
 
-import { redirect, type LoaderFunctionArgs } from "react-router";
+import { type LoaderFunctionArgs } from "react-router";
 import { getAllCategories } from "../utils/categories";
 import { getLatestJobs, getTopCompanies } from "../utils/jobs";
 
 
-export const loadAllCategories= async ({params}:LoaderFunctionArgs)=>{
+export const loadAllCategories= async (_args:LoaderFunctionArgs)=>{
 
     const allCategories= await getAllCategories();
 

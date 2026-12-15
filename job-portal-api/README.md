@@ -7,6 +7,16 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Demo data
+
+Populate the local database with fictional categories, companies, jobs, candidates, and applications:
+
+```bash
+php artisan db:seed --class=DemoDataSeeder
+```
+
+The seeder can be run again without duplicating its demo records. Demo accounts use the password `Demo123!`; candidate emails follow `candidate1@example.test` through `candidate8@example.test`, and employer emails follow `employer1@example.test` through `employer6@example.test`.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

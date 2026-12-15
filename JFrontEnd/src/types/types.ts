@@ -74,6 +74,7 @@ export interface JobApplicationDataType{
     job_id:string,
     user_id:string,
     cv_path:string,
+    created_at?:string,
     job:Job,
     applier:profile
 }

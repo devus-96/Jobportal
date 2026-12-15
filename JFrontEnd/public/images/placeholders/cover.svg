@@ -1,0 +1,12 @@
+<!-- Couverture par défaut d'une entreprise sans photo : motif neutre, pas de photo trompeuse. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+  <defs>
+    <pattern id="n" width="48" height="48" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="1.2">
+        <path d="M24 4 44 24 24 44 4 24Z"/><path d="M24 14 34 24 24 34 14 24Z"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="1200" height="320" fill="#23533b"/>
+  <rect width="1200" height="320" fill="url(#n)"/>
+</svg>
